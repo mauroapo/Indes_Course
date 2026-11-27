@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import CustomUser, Profile, EmailVerificationCode, PasswordResetCode
+from .models import CustomUser, Profile
 
 
 class ProfileInline(admin.StackedInline):
@@ -45,28 +45,5 @@ class ProfileAdmin(admin.ModelAdmin):
     list_filter = ('nationality',)
 
 
-@admin.register(EmailVerificationCode)
-class EmailVerificationCodeAdmin(admin.ModelAdmin):
-    """Admin configuration for EmailVerificationCode."""
-    
-    list_display = ('user', 'new_email', 'code', 'created_at', 'is_used')
-    list_filter = ('is_used', 'created_at')
-    search_fields = ('user__email', 'new_email', 'code')
-    readonly_fields = ('created_at',)
-
-
-@admin.register(PasswordResetCode)
-class PasswordResetCodeAdmin(admin.ModelAdmin):
-    """Admin configuration for PasswordResetCode."""
-    
-    list_display = ('user', 'code', 'created_at', 'is_used', 'is_valid_status')
-    list_filter = ('is_used', 'created_at')
-    search_fields = ('user__email', 'code')
-    readonly_fields = ('code', 'created_at')
-    ordering = ('-created_at',)
-    
-    def is_valid_status(self, obj):
-        """Display if code is currently valid."""
-        return obj.is_valid()
-    is_valid_status.short_description = 'Valid'
-    is_valid_status.boolean = True
+# EmailVerificationCode and PasswordResetCode are intentionally NOT registered:
+# one-time credential codes are not an operator surface.
