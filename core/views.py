@@ -3,22 +3,55 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
 from django.views.decorators.csrf import requires_csrf_token
-from courses.models import Course, Enrollment
+from courses.models import Turma
+from courses.permissions import ALUNO, PROFESSOR, presence_role
 
 
 @login_required
 def home_view(request):
-    """Home page with two carousels."""
-    # Get user's enrolled courses
-    my_enrollments = Enrollment.objects.filter(user=request.user).select_related('course')[:10]
-    my_courses = [enrollment.course for enrollment in my_enrollments]
-    
-    # Get recent active courses
-    recent_courses = Course.objects.filter(is_active=True).order_by('-created_at')[:10]
-    
+    """Início: a pt-BR welcome plus presence shortcuts.
+
+    Alunos see the open sessions they still need to confirm; professors see the
+    sessions they opened, with a live attendance list, a refresh button and a
+    PDF export. No course carousels: the page is a welcome, not a catalogue.
+    """
+    user = request.user
+
+    # Aluno: open sessions in their turmas that they have not confirmed yet.
+    pending_checkins = []
+    for turma in Turma.objects.filter(students=user, is_active=True):
+        if presence_role(user, turma) != ALUNO:
+            continue
+        for session in turma.presence_sessions.filter(is_open=True):
+            if not session.records.filter(student=user).exists():
+                pending_checkins.append({'session': session, 'turma': turma})
+    pending_checkins.sort(key=lambda item: item['session'].date, reverse=True)
+
+    # Professor: sessions they opened, newest first, with the current roster.
+    if user.is_superuser or user.is_staff:
+        teaching = Turma.objects.filter(is_active=True)
+    else:
+        teaching = Turma.objects.filter(professor=user, is_active=True)
+    professor_sessions = []
+    for turma in teaching:
+        if presence_role(user, turma) != PROFESSOR:
+            continue
+        for session in turma.presence_sessions.order_by('-date', '-created_at')[:5]:
+            present = [record.student for record in session.records.select_related('student')]
+            present.sort(key=lambda s: (s.get_full_name() or s.email).lower())
+            total = turma.students.count()
+            professor_sessions.append({
+                'session': session,
+                'turma': turma,
+                'present_students': present,
+                'present_count': len(present),
+                'absent_count': max(total - len(present), 0),
+                'total': total,
+            })
+
     return render(request, 'core/home.html', {
-        'my_courses': my_courses,
-        'recent_courses': recent_courses
+        'pending_checkins': pending_checkins,
+        'professor_sessions': professor_sessions,
     })
 
 

@@ -1,60 +1,133 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Indes Portal — Início{% endblock %}
+{% block title %}Indes Portal: Início{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Olá, {{ user.first_name|default:user.email }}!</h1>
-
-<!-- Minhas aulas Carousel -->
-<div class="carousel-container">
-    <h2 class="carousel-title">Minhas aulas</h2>
-    {% if my_courses %}
-    <div class="carousel">
-        {% for course in my_courses %}
-        <div class="carousel-item">
-            <a href="{% url 'course_redirect' course.id %}">
-                <div class="card">
-                    <img src="{{ course.image_url }}" alt="{{ course.name }}" class="card-img">
-                    <div class="card-body">
-                        <h3 class="card-title">{{ course.name }}</h3>
-                    </div>
-                </div>
-            </a>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="card">
-        <div class="card-body">
-            <p style="color: var(--text-gray);">Você ainda não está matriculado em nenhuma aula.
-                Consulte a secretaria do INDES para liberar seu acesso.</p>
-        </div>
-    </div>
-    {% endif %}
+<div class="home-welcome">
+    <h1 class="page-title">Olá, {{ user.get_full_name|default:user.email }}!</h1>
+    <p class="home-welcome-text">Bem-vindo(a) ao Indes Portal. Que bom ter você por aqui.</p>
 </div>
 
-<!-- Cursos Mais Recentes Carousel (loja desativada nesta versão) -->
-<!-- <div class="carousel-container">
-    <h2 class="carousel-title">Cursos Mais Recentes</h2>
-    {% if recent_courses %}
-    <div class="carousel">
-        {% for course in recent_courses %}
-        <div class="carousel-item">
-            <div class="card">
-                <img src="{{ course.image_url }}" alt="{{ course.name }}" class="card-img">
-                <div class="card-body">
-                    <h3 class="card-title">{{ course.name }}</h3>
-                    <p class="card-price">R$ {{ course.price }}</p>
-                    <a href="{% url 'add_to_cart' course.id %}" class="btn btn-primary btn-icon">
-                        Adicionar ao carrinho
-                    </a>
+{% if pending_checkins %}
+<section class="home-section">
+    <h2 class="home-section-title">⏰ Presença pendente</h2>
+    <p class="home-section-hint">Há chamada(s) aberta(s) aguardando a sua confirmação.</p>
+    {% for item in pending_checkins %}
+    <div class="card home-presenca-card">
+        <div class="card-body">
+            <div class="home-presenca-head">
+                <div>
+                    <strong>{{ item.turma.name }}</strong>
+                    <div class="presence-meta">Aula de {{ item.session.date|date:"d/m/Y" }}</div>
                 </div>
+                <span class="pill pill-open">Chamada aberta</span>
+            </div>
+            <a class="btn btn-primary" href="{% url 'presence_session_detail' item.session.id %}">Confirmar presença →</a>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if professor_sessions %}
+<section class="home-section">
+    <h2 class="home-section-title">📋 Suas chamadas</h2>
+    <p class="home-section-hint">Acompanhe quem registrou presença, atualize a lista ou exporte em PDF.</p>
+    {% for item in professor_sessions %}
+    <div class="card home-presenca-card" data-presenca-card="{{ item.session.id }}">
+        <div class="card-body">
+            <div class="home-presenca-head">
+                <div>
+                    <strong>{{ item.turma.name }}</strong>
+                    <div class="presence-meta">Aula de {{ item.session.date|date:"d/m/Y" }}</div>
+                </div>
+                <span class="pill {% if item.session.is_open %}pill-open{% else %}pill-closed{% endif %}" data-presenca-status>
+                    {% if item.session.is_open %}Chamada aberta{% else %}Chamada fechada{% endif %}
+                </span>
+            </div>
+            <div class="presence-meta home-presenca-count">
+                <span data-presenca-present>{{ item.present_count }}</span> de
+                <span data-presenca-total>{{ item.total }}</span> alunos presentes
+            </div>
+            <ul class="presence-list" data-presenca-list>
+                {% for student in item.present_students %}
+                <li class="presence-list-item">
+                    <div>
+                        {{ student.get_full_name|default:student.email }}
+                        <div class="presence-meta">{{ student.email }}</div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="presence-empty">Nenhum aluno registrou presença ainda.</li>
+                {% endfor %}
+            </ul>
+            <div class="home-presenca-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-presenca-refresh
+                        data-summary-url="{% url 'presence_session_summary' item.session.id %}">⟳ Atualizar</button>
+                <a class="btn btn-primary btn-sm" href="{% url 'presence_session_pdf' item.session.id %}">⬇ Exportar PDF</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'presence_session_detail' item.session.id %}">Abrir chamada</a>
             </div>
         </div>
-        {% endfor %}
     </div>
-    {% else %}
-    <p style="color: var(--text-gray);">Nenhum curso disponível no momento.</p>
-    {% endif %}
-</div> -->
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+
+    function renderList(card, data) {
+        var list = card.querySelector('[data-presenca-list]');
+        if (!list) return;
+        list.textContent = '';
+        if (!data.present || data.present.length === 0) {
+            var empty = document.createElement('li');
+            empty.className = 'presence-empty';
+            empty.textContent = 'Nenhum aluno registrou presença ainda.';
+            list.appendChild(empty);
+        } else {
+            data.present.forEach(function (student) {
+                var li = document.createElement('li');
+                li.className = 'presence-list-item';
+                var wrap = document.createElement('div');
+                wrap.appendChild(document.createTextNode(student.name));
+                var meta = document.createElement('div');
+                meta.className = 'presence-meta';
+                meta.textContent = student.email;
+                wrap.appendChild(meta);
+                li.appendChild(wrap);
+                list.appendChild(li);
+            });
+        }
+        var present = card.querySelector('[data-presenca-present]');
+        var total = card.querySelector('[data-presenca-total]');
+        if (present) present.textContent = data.present_count;
+        if (total) total.textContent = data.total;
+        var status = card.querySelector('[data-presenca-status]');
+        if (status) {
+            status.textContent = data.is_open ? 'Chamada aberta' : 'Chamada fechada';
+            status.className = 'pill ' + (data.is_open ? 'pill-open' : 'pill-closed');
+        }
+    }
+
+    document.querySelectorAll('[data-presenca-refresh]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var card = btn.closest('[data-presenca-card]');
+            if (!card) return;
+            btn.disabled = true;
+            fetch(btn.dataset.summaryUrl, { headers: { 'Accept': 'application/json' } })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                })
+                .then(function (data) { renderList(card, data); })
+                .catch(function () { window.location.reload(); })
+                .finally(function () { btn.disabled = false; });
+        });
+    });
+})();
+</script>
 {% endblock %}

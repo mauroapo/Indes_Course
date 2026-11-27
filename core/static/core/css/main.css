@@ -1243,3 +1243,44 @@ table { border-collapse: collapse; }
         scroll-behavior: auto !important;
     }
 }
+
+
+/* 14. Início — welcome + presence shortcuts -------------------------------- */
+.home-welcome-text {
+    color: var(--indes-gray-600);
+    margin-top: -0.4rem;
+    margin-bottom: var(--spacing-lg);
+}
+
+.home-section { margin-bottom: var(--spacing-lg); }
+
+.home-section-title {
+    font-size: 1.15rem;
+    color: var(--indes-purple);
+    margin-bottom: 0.25rem;
+}
+
+.home-section-hint {
+    color: var(--indes-gray-600);
+    font-size: 0.92rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.home-presenca-card { margin-bottom: var(--spacing-sm); }
+
+.home-presenca-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-bottom: 0.5rem;
+}
+
+.home-presenca-count { margin-bottom: 0.5rem; }
+
+.home-presenca-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
