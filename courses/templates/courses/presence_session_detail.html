@@ -14,15 +14,19 @@
     </div>
 
     {% if is_professor %}
-    <!-- Open / Close Toggle (Professor only) -->
-    <form method="post" action="{% url 'presence_session_toggle' session.id %}">
-        {% csrf_token %}
-        {% if session.is_open %}
-        <button type="submit" class="btn btn-success-soft">✅ Chamada Aberta — Fechar</button>
-        {% else %}
-        <button type="submit" class="btn btn-ghost">🔒 Chamada Fechada — Abrir</button>
-        {% endif %}
-    </form>
+    <div class="presence-actions" style="margin-bottom:0;">
+        <!-- Open / Close Toggle (Professor only) -->
+        <form method="post" action="{% url 'presence_session_toggle' session.id %}" style="margin:0;">
+            {% csrf_token %}
+            {% if session.is_open %}
+            <button type="submit" class="btn btn-success-soft">✅ Chamada Aberta — Fechar</button>
+            {% else %}
+            <button type="submit" class="btn btn-ghost">🔒 Chamada Fechada — Abrir</button>
+            {% endif %}
+        </form>
+        <a class="btn btn-ghost" href="{{ request.path }}">⟳ Atualizar</a>
+        <a class="btn btn-primary" href="{% url 'presence_session_pdf' session.id %}">⬇ Exportar PDF</a>
+    </div>
     {% else %}
     <span class="pill {% if session.is_open %}pill-open{% else %}pill-closed{% endif %}">
         {% if session.is_open %}Chamada aberta{% else %}Chamada fechada{% endif %}

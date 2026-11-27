@@ -22,4 +22,6 @@ urlpatterns = [
     path('turmas/session/<int:session_id>/toggle/', views.presence_session_toggle_view, name='presence_session_toggle'),
     path('turmas/session/<int:session_id>/checkin/', views.presence_checkin_view, name='presence_checkin'),
     path('turmas/session/<int:session_id>/remove/<int:student_id>/', views.presence_remove_view, name='presence_remove'),
+    path('turmas/session/<int:session_id>/summary/', views.presence_session_summary_view, name='presence_session_summary'),
+    path('turmas/session/<int:session_id>/pdf/', views.presence_session_pdf_view, name='presence_session_pdf'),
 ]
