@@ -34,11 +34,12 @@ from django.db import connection, transaction
 
 from accounts.models import CustomUser
 from cart.models import Cart, CartItem
-from courses.models import (
-    Course, Enrollment, Lesson, Module, PresenceRecord, PresenceSession,
+from courses.models import Course, Enrollment, Lesson, Module
+from quiz.models import (
     Question, QuestionOption, Quiz, QuizAttempt, QuizQuestion, StudentAnswer,
-    StudentProgress, Turma,
+    StudentProgress,
 )
+from presence.models import PresenceRecord, PresenceSession, Turma
 from orgs.models import (
     Organization, OrgMember, OrgPackage, OrgPackageItem, OrgSeatAssignment,
 )

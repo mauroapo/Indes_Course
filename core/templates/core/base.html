@@ -46,7 +46,7 @@
                         </a>
                     </li>
                     {% endif %}
-                    {% if perms.courses.access_presence %}
+                    {% if perms.presence.access_presence %}
                     <li>
                         <a href="{% url 'turma_list' %}"
                             class="{% if url_name == 'turma_list' or url_name == 'turma_detail' or url_name == 'presence_session_detail' or url_name == 'presence_session_create' %}active{% endif %}">

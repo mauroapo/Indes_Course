@@ -3,8 +3,8 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
 from django.views.decorators.csrf import requires_csrf_token
-from courses.models import Turma
-from courses.permissions import ALUNO, PROFESSOR, presence_role
+from presence.models import Turma
+from presence.permissions import ALUNO, PROFESSOR, presence_role
 
 
 @login_required

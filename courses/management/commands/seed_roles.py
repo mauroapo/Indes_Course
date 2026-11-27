@@ -28,14 +28,14 @@ from courses.management.commands.seed_demo import STUDENTS, TEACHERS
 ROLES = {
     'Aluno': [
         'courses.access_courses',
-        'courses.access_presence',
-        'courses.checkin_presence',
+        'presence.access_presence',
+        'presence.checkin_presence',
     ],
     'Professor': [
         'courses.access_courses',
-        'courses.access_presence',
-        'courses.manage_presence',
-        'courses.checkin_presence',
+        'presence.access_presence',
+        'presence.manage_presence',
+        'presence.checkin_presence',
     ],
 }
 

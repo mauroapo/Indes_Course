@@ -54,7 +54,7 @@ semântica (`00XX_module_permissions.py`), não deixe o nome automático.
 ```python
 MODULE_PERMISSIONS = {
     'cursos': 'courses.access_courses',
-    'presenca': 'courses.access_presence',
+    'presenca': 'presence.access_presence',
     'relatorios': 'courses.access_relatorios',   # novo
 }
 ```
@@ -98,8 +98,8 @@ perfil. Adicione o papel ao comando idempotente:
 
 ```python
 ROLES = {
-    'Aluno':     ['courses.access_presence', 'courses.checkin_presence'],
-    'Professor': ['courses.access_presence', 'courses.manage_presence'],
+    'Aluno':     ['presence.access_presence', 'presence.checkin_presence'],
+    'Professor': ['presence.access_presence', 'presence.manage_presence'],
 }
 ```
 
@@ -145,10 +145,10 @@ renderiza `core/templates/403.html` com a identidade do Indes Portal
 | Módulo | Permissão de acesso | Papel | Comportamento |
 | --- | --- | --- | --- |
 | Cursos | `courses.access_courses` | Professor / Aluno | Vê as próprias matrículas, aulas e quizzes. |
-| Presença | `courses.access_presence` | Professor | Vê suas turmas (staff: todas), roster, cria/abre/fecha chamada e remove presença. Só na própria turma. |
-| Presença | `courses.access_presence` | Aluno | Vê as turmas em que está matriculado, faz check-in em chamada aberta e vê só a própria presença. Sem roster. |
-| Presença | `courses.manage_presence` | Professor | Ações de gestão (criar sessão, abrir/fechar, remover). |
-| Presença | `courses.checkin_presence` | Aluno | Registrar a própria presença. |
+| Presença | `presence.access_presence` | Professor | Vê suas turmas (staff: todas), roster, cria/abre/fecha chamada e remove presença. Só na própria turma. |
+| Presença | `presence.access_presence` | Aluno | Vê as turmas em que está matriculado, faz check-in em chamada aberta e vê só a própria presença. Sem roster. |
+| Presença | `presence.manage_presence` | Professor | Ações de gestão (criar sessão, abrir/fechar, remover). |
+| Presença | `presence.checkin_presence` | Aluno | Registrar a própria presença. |
 
 Superuser (`admin@indes.dev`) ignora todos os portões.
 

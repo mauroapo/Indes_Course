@@ -32,7 +32,7 @@ from django.utils.decorators import method_decorator
 # that is missing from here.
 MODULE_PERMISSIONS = {
     'cursos': 'courses.access_courses',
-    'presenca': 'courses.access_presence',
+    'presenca': 'presence.access_presence',
 }
 
 

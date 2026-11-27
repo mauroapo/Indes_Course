@@ -14,9 +14,11 @@ from django.test import TestCase
 from django.urls import URLPattern, URLResolver, reverse
 
 import courses.urls as courses_urls
+import quiz.urls as quiz_urls
+import presence.urls as presence_urls
 from accounts.models import CustomUser
 from core.permissions import MODULE_PERMISSIONS, user_has_module
-from courses.models import PresenceRecord, PresenceSession, Turma
+from presence.models import PresenceRecord, PresenceSession, Turma
 
 
 def make_user(email, **extra):
@@ -291,12 +293,14 @@ class UrlConventionTests(TestCase):
 
     def test_module_registry_is_the_source_of_truth(self):
         self.assertEqual(MODULE_PERMISSIONS['cursos'], 'courses.access_courses')
-        self.assertEqual(MODULE_PERMISSIONS['presenca'], 'courses.access_presence')
+        self.assertEqual(MODULE_PERMISSIONS['presenca'], 'presence.access_presence')
 
     def test_every_view_declares_module_permissions(self):
         known = set(MODULE_PERMISSIONS.values())
         checked = 0
-        for pattern in iter_url_patterns(courses_urls.urlpatterns):
+        for pattern in iter_url_patterns(
+            courses_urls.urlpatterns + quiz_urls.urlpatterns + presence_urls.urlpatterns
+        ):
             name = pattern.name or ''
             if name.startswith(('admin', 'static')):
                 continue

@@ -8,10 +8,10 @@ Run with::
 from django.urls import reverse
 
 from core.permissions import MODULE_PERMISSIONS
-from courses import views
-from courses.models import PresenceRecord
+from presence import views
+from presence.models import PresenceRecord
 
-from .tests_permissions import PermissionTestCase
+from courses.tests_permissions import PermissionTestCase
 
 
 class HomeWelcomeTests(PermissionTestCase):

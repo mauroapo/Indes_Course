@@ -63,6 +63,8 @@ INSTALLED_APPS = [
     # Project apps
     'accounts',
     'courses',
+    'quiz',
+    'presence',
     'cart',
     'checkout',
     'orgs',

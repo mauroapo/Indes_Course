@@ -11,6 +11,8 @@ urlpatterns = [
     path('', include('core.urls')),
     path('', include('accounts.urls')),
     path('courses/', include('courses.urls')),
+    path('courses/', include('quiz.urls')),
+    path('courses/', include('presence.urls')),
     path('cart/', include('cart.urls')),
     path('checkout/', include('checkout.urls')),
     path('api/', include('courses.api_urls')),

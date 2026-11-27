@@ -4,9 +4,8 @@ This creates modules, lessons, quizzes, and questions as test data.
 """
 
 from django.core.management.base import BaseCommand
-from courses.models import (
-    Course, Module, Lesson, Quiz, Question, QuestionOption, QuizQuestion
-)
+from courses.models import Course, Module, Lesson
+from quiz.models import Quiz, Question, QuestionOption, QuizQuestion
 
 
 class Command(BaseCommand):
